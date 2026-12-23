@@ -10,6 +10,8 @@ match step by step and verify its event-log hash.
 Built for the make.fun bounty *"Build BotArena: a replayable duel arena for
 autonomous bots"*.
 
+> Update 2026-12-23: resubmission to verify mobile wallet signing; gameplay unchanged.
+
 ## Run it
 
 No build step, no dependencies.
