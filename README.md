@@ -71,7 +71,11 @@ engine.js    pure game engine — RNG, orders, bot strategies, match &
              tournament logic, canonical log + hash. No DOM, no deps.
              Runs in the browser (window.BotArena) and Node (require).
 app.js       UI wiring: controls, replay transport, rendering
+main.ts      TypeScript entry point: typed API (Bot, Order, MatchResult, …)
+             re-exporting engine.js for judges/tooling. The browser app
+             itself needs no build step and loads engine.js directly.
 test.mjs     Node test suite for the engine (18 checks)
+LICENSE      MIT license
 ```
 
 The engine/UI split means the exact code that renders the arena is the code
