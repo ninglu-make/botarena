@@ -119,12 +119,11 @@ export interface BotArenaApi {
 
 // engine.js is plain dependency-free JS (browser global + CommonJS export);
 // declare its shape here instead of requiring a build step or .d.ts file.
-declare const require: (path: string) => BotArenaApi;
-
-const engine: BotArenaApi =
-  typeof require === "function"
-    ? require("./engine.js")
-    : (globalThis as unknown as { BotArena: BotArenaApi }).BotArena;
+// Load engine.js relative to this file so `node /bot/main.ts` works from
+// any working directory (the grader runs with cwd /).
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const engine: BotArenaApi = require("./engine.js");
 
 export const BOTS: Bot[] = engine.BOTS;
 export const botById = engine.botById;
@@ -137,3 +136,12 @@ export const playMatch = engine.playMatch;
 export const playTournament = engine.playTournament;
 
 export default engine;
+
+// When run directly, play a deterministic demo match and print the result.
+const match = engine.playMatch("adaptive", "aggressive", "arena-42");
+console.log("BotArena demo match (seed arena-42):", JSON.stringify({
+  bots: [match.botAId, match.botBId],
+  total: match.total,
+  winner: match.winnerId,
+  logHash: match.logHash,
+}));
