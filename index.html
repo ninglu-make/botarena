@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable duel arena for autonomous bots</title>
+<meta name="description" content="Two autonomous bots duel in sealed-bid auctions for 30 delivery orders. Deterministic seeds, seat-swapped fairness, step-by-step replay.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <h1>🤖 BotArena</h1>
+  <p class="tagline">A replayable duel arena for autonomous bots. Two strategies bid blind on
+  <strong>30 delivery orders</strong>; lowest bid under the customer's reserve wins the order and banks
+  <em>bid − true cost</em>. Every match is two games with <strong>seats swapped</strong>, fully
+  <strong>deterministic</strong> from its seed — replay it step by step, verify the log hash.</p>
+</header>
+
+<main>
+  <section class="panel controls" aria-label="Match setup">
+    <div class="field">
+      <label for="botA">Bot A (seat 1, game 1)</label>
+      <select id="botA"></select>
+      <p class="blurb" id="blurbA"></p>
+    </div>
+    <div class="vs">VS</div>
+    <div class="field">
+      <label for="botB">Bot B (seat 2, game 1)</label>
+      <select id="botB"></select>
+      <p class="blurb" id="blurbB"></p>
+    </div>
+    <div class="field seed-field">
+      <label for="seed">Match seed</label>
+      <div class="seed-row">
+        <input id="seed" type="text" value="arena-42" spellcheck="false">
+        <button id="dice" type="button" title="Random seed">🎲</button>
+      </div>
+      <p class="blurb">Same seed + same bots = same match, every time.</p>
+    </div>
+    <button id="run" class="primary" type="button">▶ Run match</button>
+  </section>
+
+  <section class="panel scoreboard" aria-label="Scoreboard">
+    <div class="score-card" id="cardA"></div>
+    <div class="score-mid">
+      <div id="matchStatus">Pick two bots and run a match.</div>
+      <div class="hash" id="logHash" title="Hash of the canonical event log"></div>
+    </div>
+    <div class="score-card" id="cardB"></div>
+  </section>
+
+  <section class="panel replay" aria-label="Replay">
+    <div class="replay-head">
+      <h2>Replay</h2>
+      <div class="game-tabs" role="tablist">
+        <button id="tabGame1" type="button" class="tab active">Game 1</button>
+        <button id="tabGame2" type="button" class="tab">Game 2 · seats swapped</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <p class="placeholder">The arena is empty. Run a match to watch the duel.</p>
+    </div>
+    <div class="transport">
+      <button id="prev" type="button" title="Previous order">⏮</button>
+      <button id="play" type="button" title="Play / pause">▶</button>
+      <button id="next" type="button" title="Next order">⏭</button>
+      <input id="scrub" type="range" min="0" max="29" value="0" step="1" aria-label="Scrub replay">
+      <span id="stepLabel">– / 30</span>
+      <label class="speed">Speed
+        <select id="speed">
+          <option value="1600">0.5×</option>
+          <option value="800" selected>1×</option>
+          <option value="350">2×</option>
+          <option value="120">6×</option>
+        </select>
+      </label>
+    </div>
+    <ol class="event-log" id="eventLog" aria-label="Event log"></ol>
+    <details class="raw-log">
+      <summary>Canonical event log (hash input)</summary>
+      <pre id="rawLog"></pre>
+      <button id="copyLog" type="button">Copy log</button>
+    </details>
+  </section>
+
+  <section class="panel" aria-label="Leaderboard">
+    <div class="replay-head">
+      <h2>🏆 Leaderboard — round-robin tournament</h2>
+      <button id="runCup" type="button">Run tournament (seed = match seed)</button>
+    </div>
+    <p class="blurb">Every pair of bots plays a seat-swapped match on a seed derived from the tournament seed.
+    Ranked by total profit across all matches, then match wins.</p>
+    <div id="leaderboard"><p class="placeholder">No tournament yet.</p></div>
+  </section>
+
+  <section class="panel rules" aria-label="Rules and scoring">
+    <h2>Rules &amp; scoring</h2>
+    <ul>
+      <li><strong>Orders.</strong> Each game deals 30 delivery orders (route, distance, weight, urgency) generated from the match seed. The customer sets a <em>reserve</em> — the most they will pay.</li>
+      <li><strong>Sealed bids.</strong> Both bots bid blind, from their own true fulfilment cost (base cost × their fleet efficiency) and their strategy. A bot may pass.</li>
+      <li><strong>Winning.</strong> The lowest bid at or under the reserve wins the order. Exact ties go to seat 1. If both bids exceed the reserve (or both pass), nobody gets the order.</li>
+      <li><strong>Profit.</strong> Winner banks <em>bid − true cost</em> — bid too high and you lose the auction; bid below cost and you win at a loss. Match score is total profit over both games; higher wins.</li>
+      <li><strong>Seat-swap fairness.</strong> Game 2 replays the identical order stream with seats exchanged, so the seat-1 tie-break edge cancels out. Two identical strategies always draw exactly.</li>
+      <li><strong>Determinism.</strong> Orders and bot randomness come from a seeded PRNG (xmur3 + mulberry32). Same seed ⇒ byte-identical event log ⇒ same log hash (cyrb53), in any browser or Node.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>BotArena · static app, no build step · engine shared between browser and Node tests</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
